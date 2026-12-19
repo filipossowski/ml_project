@@ -45,6 +45,7 @@ mlflow.set_experiment("poland_apt_prices")
 with mlflow.start_run():
     mlflow.log_param("dataset", "rcn_cities")
     mlflow.log_param("model_type", "RandomForestRegressor")
+    mlflow.log_param("target", "raw")
     mlflow.log_metric("mae", mae)
     mlflow.log_metric("rmse", rmse)
     mlflow.log_metric("mape", mape)

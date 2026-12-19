@@ -12,7 +12,9 @@ df = pd.read_csv(
 )
 df["DOK_DATA"] = pd.to_datetime(df["DOK_DATA"], errors="coerce")
 print("Loaded:", df.shape)
-
+before = len(df)
+df = df.drop_duplicates(subset=["TRAN_LOKALNY_ID_IIP", "LOK_ID_LOKALU"])
+print("usunięte duplikaty:", before - len(df))
 # 2. transaction filters
 df = df[df["NIER_UDZIAL"] == "1/1"]
 df = df[df["TRAN_RODZAJ_TRANS"] == "wolnyRynek"]
@@ -43,6 +45,13 @@ df = df[df["LOK_POW_UZYT"].between(15, 250)]
 price_per_m2 = df["LOK_CENA_BRUTTO"] / df["LOK_POW_UZYT"]
 df = df[price_per_m2.between(2000, 60000)]
 print("After price/area limits:", df.shape)
+
+pm2 = df["LOK_CENA_BRUTTO"] / df["LOK_POW_UZYT"]
+low = pm2.groupby(df["city"]).transform(lambda s: s.quantile(0.01))
+high = pm2.groupby(df["city"]).transform(lambda s: s.quantile(0.99))
+before = len(df)
+df = df[(pm2 >= low) & (pm2 <= high)]
+print("obcięte per miasto:", before - len(df))
 print(df["LOK_CENA_BRUTTO"].describe())
 
 # 6a. distance to city centre (km)

@@ -28,6 +28,12 @@ early_stop = tf.keras.callbacks.EarlyStopping(monitor="val_loss", patience=20, r
 mlflow.set_tracking_uri("sqlite:///mlflow.db")
 mlflow.set_experiment("poland_apt_prices")
 
+#wyłącz poszczególne cechy, aby ustalić poszczególne cechy, sprawdzić centra 2180, np poprzez random forest
+#eliminacja cech w sklearnie, feature selection, zobaczyc rozklad cech (transformacja logarytmiczna), standaryzacje danych, mlp
+#przeanalizowac dane doglebnie
+
+
+
 with mlflow.start_run():
     model.fit(X_train, np.log1p(y_train), validation_split=0.2, epochs=200,
               batch_size=256, callbacks=[early_stop], verbose=2)
