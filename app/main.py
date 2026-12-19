@@ -20,6 +20,7 @@ app = FastAPI()
 
 REQUEST_COUNT = Counter("request_count", "Number of requests")
 REQUEST_LATENCY = Histogram("request_latency_seconds", "Request latency")
+ERROR_COUNT = Counter("error_count", "Number of errors")
 
 @app.on_event("startup")
 def load():
@@ -43,6 +44,7 @@ def predict(req: PredictRequest):
         return {"predictions": preds}
 
     except Exception as e:
+        ERROR_COUNT.inc()
         logger.error(f"ERROR during prediction: {e}")
         raise
 
